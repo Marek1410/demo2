@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Analiza Techniczna - ' + ${symbol}">Analiza Techniczna</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #2c3e50;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .meta-info {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+        .parameters {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .parameters h3 {
+            color: #34495e;
+            margin-bottom: 10px;
+        }
+
+        .param-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .param-item {
+            background-color: white;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+        }
+
+        .chart-section {
+            margin: 30px 0;
+        }
+
+        .chart-section h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            border-left: 4px solid #3498db;
+            padding-left: 10px;
+        }
+
+        .chart-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-container img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background-color: #34495e;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .support {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .resistance {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .bullish {
+            color: #27ae60;
+        }
+
+        .bearish {
+            color: #e74c3c;
+        }
+
+        .section {
+            margin: 40px 0;
+        }
+
+        .section h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            border-left: 4px solid #3498db;
+            padding-left: 10px;
+        }
+
+        footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #ecf0f1;
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.85em;
+        }
+
+        .disclaimer {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .disclaimer strong {
+            color: #856404;
+        }
+
+        @media print {
+            body {
+                background-color: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+
+            .chart-container img {
+                max-width: 100%;
+                page-break-inside: avoid;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .param-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 th:text="${symbol}">Symbol</h1>
+            <div class="meta-info">
+                <p>Okres analizy: <span th:text="${period}">1</span> lat</p>
+                <p>Data wygenerowania: <span th:text="${#temporals.format(generatedAt, 'dd.MM.yyyy HH:mm:ss')}">timestamp</span></p>
+            </div>
+        </header>
+
+        <div class="parameters">
+            <h3>Parametry analizy</h3>
+            <div class="param-grid">
+                <div class="param-item">RSI Period: <strong th:text="${parameters.rsiPeriod}">14</strong></div>
+                <div class="param-item">SMA Periods: <strong th:text="${parameters.sma1} + ', ' + ${parameters.sma2} + ', ' + ${parameters.sma3}">20, 50, 200</strong></div>
+                <div class="param-item">EMA Periods: <strong th:text="${parameters.ema1} + ', ' + ${parameters.ema2}">12, 26</strong></div>
+                <div class="param-item">MACD: <strong th:text="${parameters.macdFast} + '/' + ${parameters.macdSlow} + '/' + ${parameters.macdSignal}">12/26/9</strong></div>
+                <div class="param-item">Bollinger Bands: <strong th:text="${parameters.bbPeriod} + ' (' + ${parameters.bbMultiplier} + ')'">20 (2.0)</strong></div>
+                <div class="param-item">Volume Period: <strong th:text="${parameters.volumePeriod}">20</strong></div>
+                <div class="param-item">Momentum Period: <strong th:text="${parameters.momentumPeriod}">10</strong></div>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <h2>Wykres świecowy z wskaźnikami</h2>
+            <div class="chart-container">
+                <img th:src="'data:image/png;base64,' + ${charts.mainChart}" alt="Główny wykres świecowy"/>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-section">
+                <h2>RSI (Relative Strength Index)</h2>
+                <div class="chart-container">
+                    <img th:src="'data:image/png;base64,' + ${charts.rsiChart}" alt="Wykres RSI"/>
+                </div>
+            </div>
+
+            <div class="chart-section">
+                <h2>MACD (Moving Average Convergence Divergence)</h2>
+                <div class="chart-container">
+                    <img th:src="'data:image/png;base64,' + ${charts.macdChart}" alt="Wykres MACD"/>
+                </div>
+            </div>
+
+            <div class="chart-section">
+                <h2>Wolumen</h2>
+                <div class="chart-container">
+                    <img th:src="'data:image/png;base64,' + ${charts.volumeChart}" alt="Wykres wolumenu"/>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Top 5 Poziomów Wsparcia</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cena</th>
+                        <th>Siła</th>
+                        <th>Źródło</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="level : ${supportLevels}">
+                        <td class="support" th:text="${#numbers.formatDecimal(level.price, 1, 2)}">0.00</td>
+                        <td th:text="${#numbers.formatDecimal(level.strength, 1, 2)}">0.00</td>
+                        <td th:text="${level.source}">Source</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>Top 5 Poziomów Oporu</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cena</th>
+                        <th>Siła</th>
+                        <th>Źródło</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="level : ${resistanceLevels}">
+                        <td class="resistance" th:text="${#numbers.formatDecimal(level.price, 1, 2)}">0.00</td>
+                        <td th:text="${#numbers.formatDecimal(level.strength, 1, 2)}">0.00</td>
+                        <td th:text="${level.source}">Source</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>Formacje Świecowe</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Nazwa</th>
+                        <th>Typ</th>
+                        <th>Sygnał</th>
+                        <th>Opis</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="pattern : ${patterns}">
+                        <td th:text="${#temporals.format(pattern.date, 'dd.MM.yyyy')}">Date</td>
+                        <td th:text="${pattern.name}">Pattern Name</td>
+                        <td th:text="${pattern.type}">Type</td>
+                        <td th:class="${pattern.bullish} ? 'bullish' : 'bearish'" th:text="${pattern.bullish} ? '↑ Bullish' : '↓ Bearish'">Signal</td>
+                        <td th:text="${pattern.description}">Description</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="disclaimer">
+            <strong>Disclaimer:</strong> Ten raport jest generowany automatycznie i służy wyłącznie celom informacyjnym.
+            Nie stanowi porady inwestycyjnej. Inwestowanie na rynkach finansowych wiąże się z ryzykiem utraty kapitału.
+            Decyzje inwestycyjne należy podejmować po konsultacji z doradcą finansowym.
+        </div>
+
+        <footer>
+            <p>ETF Technical Analysis Service v1.0.0</p>
+            <p>Wygenerowano: <span th:text="${#temporals.format(generatedAt, 'dd MMMM yyyy HH:mm:ss')}">timestamp</span></p>
+        </footer>
+    </div>
+</body>
+</html>
+
